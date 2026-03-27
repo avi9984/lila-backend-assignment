@@ -1,0 +1,78 @@
+name: tictactoe
+
+services:
+  cockroachdb:
+    image: cockroachdb/cockroach:v23.2.2
+    container_name: nakama-cockroachdb
+    command: start-single-node --insecure --store=nakama
+    restart: unless-stopped
+    volumes:
+      - data:/cockroach/cockroach-data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health?ready=1"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "26257:26257"
+      - "8080:8080"
+
+  nakama-migrate:
+    image: heroiclabs/nakama:3.22.0
+    container_name: nakama-migrate
+    entrypoint:
+      - "/bin/sh"
+      - "-ecx"
+      - >
+        /nakama/nakama migrate up
+        --database.address root@cockroachdb:26257/nakama
+    restart: on-failure
+    depends_on:
+      cockroachdb:
+        condition: service_healthy
+
+  nakama:
+    build:
+      context: ./nakama
+      dockerfile: Dockerfile
+    container_name: nakama-server
+    entrypoint:
+      - "/bin/sh"
+      - "-ecx"
+      - >
+        /nakama/nakama
+        --config /nakama/data/local.yml
+        --database.address root@cockroachdb:26257/nakama
+        --name nakama1
+    restart: unless-stopped
+    depends_on:
+      cockroachdb:
+        condition: service_healthy
+      nakama-migrate:
+        condition: service_completed_successfully
+    volumes:
+      - ./nakama/local.yml:/nakama/data/local.yml
+    ports:
+      - "7349:7349"   # TCP socket port
+      - "7350:7350"   # HTTP API
+      - "7351:7351"   # Nakama Console
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7350/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: tictactoe-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      nakama:
+        condition: service_healthy
+
+volumes:
+  data:

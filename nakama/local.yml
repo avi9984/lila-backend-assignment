@@ -1,0 +1,22 @@
+name: "nakama"
+
+logger:
+  level: "info"
+
+runtime:
+  js_entrypoint: "dist/index.js"
+
+socket:
+  server_key: "defaultkey"
+  max_message_size_bytes: 65536
+  max_request_size_bytes: 65536
+  ping_backoff_threshold: 20
+  ping_period_ms: 25000
+  pong_wait_ms: 30000
+
+console:
+  username: "admin"
+  password: "admin"
+
+session:
+  token_expiry_sec: 604800  # 7 days
