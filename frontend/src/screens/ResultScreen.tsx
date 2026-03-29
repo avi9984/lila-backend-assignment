@@ -15,7 +15,7 @@ export function ResultScreen() {
     const load = async () => {
       try {
         const lb = await fetchLeaderboard();
-        setLeaderboard(lb.entries || []);
+        setLeaderboard((lb.entries || []) as import('../store/gameStore').LeaderboardEntry[]);
       } catch (_) {
         // non-fatal
       } finally {

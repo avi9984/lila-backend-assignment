@@ -5,9 +5,9 @@
     "esModuleInterop": true,
     "module": "CommonJS",
     "lib": ["ES5", "ES2015", "ES2016", "ES2017"],
-    "typeRoots": ["./node_modules/@types", "./node_modules/@heroiclabs/nakama-runtime"],
+
     "outDir": "./dist"
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "dist"]
+  "include": ["src/**/*.ts", "node_modules/nakama-runtime/*.d.ts"],
+  "exclude": ["dist"]
 }

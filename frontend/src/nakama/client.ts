@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { Client, Session, Socket } from '@heroiclabs/nakama-js';
 
 // ── Configuration ────────────────────────────────────────────────────────────
@@ -13,8 +14,7 @@ let _socket: Socket | null = null;
 
 export function getClient(): Client {
   if (!_client) {
-    _client = new Client(SERVER_KEY, NAKAMA_HOST, NAKAMA_PORT, NAKAMA_USE_SSL);
-    _client.timeout = 10000;
+    _client = new Client(SERVER_KEY, NAKAMA_HOST, NAKAMA_PORT, NAKAMA_USE_SSL, 10000);
   }
   return _client;
 }
@@ -47,7 +47,7 @@ export async function authenticate(username: string): Promise<Session> {
 
   const session = await client.authenticateDevice(deviceId, true, username);
   // Update display name
-  await client.updateAccount(session, { displayName: username, username });
+  await client.updateAccount(session, { display_name: username, username });
   _session = session;
   return session;
 }
@@ -76,8 +76,8 @@ export async function disconnectSocket() {
 export async function findMatch(mode: 'classic' | 'timed'): Promise<string> {
   const client = getClient();
   const session = _session!;
-  const resp = await client.rpcGet(session, 'find_match', JSON.stringify({ mode }));
-  const data = JSON.parse(resp.payload || '{}');
+  const resp = await client.rpc(session, 'find_match', { mode });
+  const data = (resp.payload ?? {}) as { matchId?: string };
   if (!data.matchId) throw new Error('No matchId returned from find_match RPC');
   return data.matchId;
 }
@@ -88,6 +88,6 @@ export async function findMatch(mode: 'classic' | 'timed'): Promise<string> {
 export async function fetchLeaderboard() {
   const client = getClient();
   const session = _session!;
-  const resp = await client.rpcGet(session, 'get_leaderboard', '');
-  return JSON.parse(resp.payload || '{"entries":[]}');
+  const resp = await client.rpc(session, 'get_leaderboard', {});
+  return (resp.payload ?? { entries: [] }) as { entries?: unknown[] };
 }

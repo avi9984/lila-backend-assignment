@@ -18,7 +18,7 @@ const InitModule: nkruntime.InitModule = function (
 ) {
   // Create leaderboard on startup (idempotent)
   try {
-    nk.leaderboardCreate(LEADERBOARD_ID, false, 'desc', 'incr', undefined, true);
+    nk.leaderboardCreate(LEADERBOARD_ID, false, nkruntime.SortOrder.DESCENDING, nkruntime.Operator.INCREMENTAL, null, {});
     logger.info('Leaderboard "%s" ready', LEADERBOARD_ID);
   } catch (e) {
     logger.info('Leaderboard already exists: %v', e);

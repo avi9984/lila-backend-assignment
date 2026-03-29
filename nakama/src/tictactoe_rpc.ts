@@ -59,7 +59,7 @@ export function rpcGetLeaderboard(
   // Nakama leaderboard operator 0=BEST, 1=SET, 2=INCR, 3=DECR
   // We use INCR (2) so wins accumulate
   try {
-    nk.leaderboardCreate(LEADERBOARD_ID, false, 'desc', 'incr', undefined, true);
+    nk.leaderboardCreate(LEADERBOARD_ID, false, nkruntime.SortOrder.DESCENDING, nkruntime.Operator.INCREMENTAL, null, {});
   } catch (_) {
     // Already exists — that's fine
   }
